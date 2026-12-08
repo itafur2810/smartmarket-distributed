@@ -1,0 +1,55 @@
+name: smartmarket
+
+services:
+
+  postgres:
+    image: postgres@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+
+    container_name: smartmarket-postgres
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+      CATALOG_DB: ${CATALOG_DB}
+      CATALOG_USER: ${CATALOG_USER}
+      CATALOG_PASSWORD: ${CATALOG_PASSWORD}
+
+      ORDERS_DB: ${ORDERS_DB}
+      ORDERS_USER: ${ORDERS_USER}
+      ORDERS_PASSWORD: ${ORDERS_PASSWORD}
+
+      INVENTORY_DB: ${INVENTORY_DB}
+      INVENTORY_USER: ${INVENTORY_USER}
+      INVENTORY_PASSWORD: ${INVENTORY_PASSWORD}
+
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT}:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+      - ./infrastructure/postgres/init:/docker-entrypoint-initdb.d:ro
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+    networks:
+      - smartmarket-network
+
+volumes:
+  postgres_data:
+
+networks:
+  smartmarket-network:
+    name: smartmarket-network
+    driver: bridge

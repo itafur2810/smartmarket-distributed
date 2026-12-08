@@ -480,3 +480,8 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# SmartMarket local secrets
+.env
+.env.*
+!.env.example
