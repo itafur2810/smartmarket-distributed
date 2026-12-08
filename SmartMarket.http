@@ -19,3 +19,38 @@ GET {{inventory}}/health
 
 ### Inventory - Service Information
 GET {{inventory}}/
+
+### Catalog - Get Products
+GET {{catalog}}/api/products
+
+### Catalog - Get Product By Id
+GET {{catalog}}/api/products/00000000-0000-0000-0000-000000000001
+
+### Catalog - Product Not Found
+GET {{catalog}}/api/products/00000000-0000-0000-0000-000000000999
+
+### Catalog - Create Product
+POST {{catalog}}/api/products
+Content-Type: application/json
+
+{
+    "name": "Webcam Full HD",
+    "description": "Cámara web 1080p",
+    "price": 180000
+}
+
+### Catalog - Invalid Product
+POST {{catalog}}/api/products
+Content-Type: application/json
+
+{
+    "name": "",
+    "description": "Invalid product",
+    "price": -1000
+}
+
+### Catalog - Liveness
+GET {{catalog}}/health/live
+
+### Catalog - Readiness
+GET {{catalog}}/health/ready
