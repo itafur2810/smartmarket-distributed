@@ -155,3 +155,59 @@ GET {{inventory}}/health/live
 
 ### Inventory - Readiness
 GET {{inventory}}/health/ready
+
+### Orders - Create Order
+# @name createOrder
+POST {{orders}}/api/orders
+Content-Type: application/json
+
+{
+    "customerId": "customer-001",
+    "items": [
+        {
+            "productId": "00000000-0000-0000-0000-000000000001",
+            "productName": "Teclado mecánico",
+            "quantity": 2,
+            "unitPrice": 150000
+        },
+        {
+            "productId": "00000000-0000-0000-0000-000000000002",
+            "productName": "Mouse inalámbrico",
+            "quantity": 1,
+            "unitPrice": 85000
+        }
+    ]
+}
+
+### Orders - Get Created Order
+GET {{orders}}/api/orders/{{createOrder.response.body.$.id}}
+
+### Orders - Get All
+GET {{orders}}/api/orders
+
+### Orders - Filter By Customer
+GET {{orders}}/api/orders?customerId=customer-001
+
+### Orders - Filter By Status
+GET {{orders}}/api/orders?status=Pending
+
+### Orders - Combined Filters
+GET {{orders}}/api/orders?customerId=customer-001&status=Pending&page=1&pageSize=5
+
+### Orders - Pagination
+GET {{orders}}/api/orders?page=1&pageSize=2
+
+### Orders - Invalid Pagination
+GET {{orders}}/api/orders?page=0&pageSize=10
+
+### Orders - Invalid Status
+GET {{orders}}/api/orders?status=999
+
+### Orders - Not Found
+GET {{orders}}/api/orders/00000000-0000-0000-0000-000000000000
+
+### Orders - Liveness
+GET {{orders}}/health/live
+
+### Orders - Readiness
+GET {{orders}}/health/ready
