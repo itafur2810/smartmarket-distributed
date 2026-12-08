@@ -1,0 +1,21 @@
+@catalog = http://localhost:5001
+@orders = http://localhost:5002
+@inventory = http://localhost:5003
+
+### Catalog - Health Check
+GET {{catalog}}/health
+
+### Catalog - Service Information
+GET {{catalog}}/
+
+### Orders - Health Check
+GET {{orders}}/health
+
+### Orders - Service Information
+GET {{orders}}/
+
+### Inventory - Health Check
+GET {{inventory}}/health
+
+### Inventory - Service Information
+GET {{inventory}}/
