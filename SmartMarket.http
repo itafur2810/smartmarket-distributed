@@ -54,3 +54,104 @@ GET {{catalog}}/health/live
 
 ### Catalog - Readiness
 GET {{catalog}}/health/ready
+
+@keyboardId = 00000000-0000-0000-0000-000000000001
+@orderTestA = 10000000-0000-0000-0000-000000000001
+@orderTestB = 10000000-0000-0000-0000-000000000002
+@orderTestC = 10000000-0000-0000-0000-000000000003
+
+### Inventory - Get Stock
+GET {{inventory}}/api/inventory/{{keyboardId}}
+
+### Inventory - Reserve 5 Units
+POST {{inventory}}/api/inventory/reserve
+Content-Type: application/json
+
+{
+    "orderId": "{{orderTestA}}",
+    "productId": "{{keyboardId}}",
+    "quantity": 5
+}
+
+### Inventory - Duplicate Reservation
+POST {{inventory}}/api/inventory/reserve
+Content-Type: application/json
+
+{
+    "orderId": "{{orderTestA}}",
+    "productId": "{{keyboardId}}",
+    "quantity": 5
+}
+
+### Inventory - Conflicting Reservation
+POST {{inventory}}/api/inventory/reserve
+Content-Type: application/json
+
+{
+    "orderId": "{{orderTestA}}",
+    "productId": "{{keyboardId}}",
+    "quantity": 10
+}
+
+### Inventory - Release Reservation
+POST {{inventory}}/api/inventory/release
+Content-Type: application/json
+
+{
+    "orderId": "{{orderTestA}}",
+    "productId": "{{keyboardId}}"
+}
+
+### Inventory - Insufficient Stock
+POST {{inventory}}/api/inventory/reserve
+Content-Type: application/json
+
+{
+    "orderId": "{{orderTestB}}",
+    "productId": "{{keyboardId}}",
+    "quantity": 1000
+}
+
+### Inventory - Invalid Quantity
+POST {{inventory}}/api/inventory/reserve
+Content-Type: application/json
+
+{
+    "orderId": "{{orderTestB}}",
+    "productId": "{{keyboardId}}",
+    "quantity": -5
+}
+
+### Inventory - Reserve For Confirmation
+POST {{inventory}}/api/inventory/reserve
+Content-Type: application/json
+
+{
+    "orderId": "{{orderTestC}}",
+    "productId": "{{keyboardId}}",
+    "quantity": 3
+}
+
+### Inventory - Confirm Reservation
+POST {{inventory}}/api/inventory/confirm
+Content-Type: application/json
+
+{
+    "orderId": "{{orderTestC}}",
+    "productId": "{{keyboardId}}"
+}
+
+### Inventory - Invalid Release After Confirmation
+POST {{inventory}}/api/inventory/release
+Content-Type: application/json
+
+{
+    "orderId": "{{orderTestC}}",
+    "productId": "{{keyboardId}}"
+}
+
+### Inventory - Liveness
+GET {{inventory}}/health/live
+
+### Inventory - Readiness
+GET {{inventory}}/health/ready
