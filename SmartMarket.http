@@ -211,3 +211,51 @@ GET {{orders}}/health/live
 
 ### Orders - Readiness
 GET {{orders}}/health/ready
+
+### Clase 1 - Pedido con precio manipulado
+POST {{orders}}/api/orders
+Content-Type: application/json
+
+{
+    "customerId": "customer-001",
+    "items": [
+        {
+            "productId": "00000000-0000-0000-0000-000000000001",
+            "productName": "FALSO",
+            "quantity": 2,
+            "unitPrice": 20000
+        }
+    ]
+}
+
+### Clase 1 - Pedido inexistente
+POST {{orders}}/api/orders
+Content-Type: application/json
+
+{
+    "customerId": "customer-001",
+    "items": [
+        {
+            "productId": "00000000-0000-0000-0000-000000009999",
+            "productName": "FALSO",
+            "quantity": 2,
+            "unitPrice": 20000
+        }
+    ]
+}
+
+### Clase 1 - Pedido sin suficiente inventario
+POST {{orders}}/api/orders
+Content-Type: application/json
+
+{
+    "customerId": "customer-001",
+    "items": [
+        {
+            "productId": "00000000-0000-0000-0000-000000000001",
+            "productName": "FALSO",
+            "quantity": 700,
+            "unitPrice": 20000
+        }
+    ]
+}

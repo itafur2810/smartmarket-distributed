@@ -8,6 +8,7 @@ public static class CreateOrderEndpoint
         app.MapPost("/api/orders", async (
             CreateOrderRequest request,
             CreateOrderService service,
+            OrderPreflight preflight,
             CancellationToken cancellationToken) =>
         {
             var errors =
@@ -18,8 +19,40 @@ public static class CreateOrderEndpoint
                 return Results.ValidationProblem(errors);
             }
 
+            CreateOrderRequest? prepared;
+
+            try
+            {
+                prepared = await preflight.PrepareAsync(request, cancellationToken);
+            }
+            catch (HttpRequestException)
+            {
+                return Results.StatusCode(503);
+            }
+            catch (OperationCanceledException)
+                when (!cancellationToken.IsCancellationRequested)
+            {
+                return Results.StatusCode(503);
+            }
+
+            if (prepared is null)
+            {
+                return Results.Conflict(new
+                {
+                    message = "Product unavailable"
+                });
+            }
+
+            errors =
+                CreateOrderValidator.Validate(prepared);
+
+            if (errors.Count > 0)
+            {
+                return Results.ValidationProblem(errors);
+            }
+
             var order = await service.ExecuteAsync(
-                request,
+                prepared,
                 cancellationToken);
 
             return Results.Created(

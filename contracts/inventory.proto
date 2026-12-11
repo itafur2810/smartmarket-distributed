@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+option csharp_namespace = "SmartMarket.Contracts.Inventory";
+
+package inventory.v1;
+
+service InventoryRpc {
+    rpc CheckStock (CheckStockRequest) returns (CheckStockReply);
+}
+
+message CheckStockRequest {
+    string product_id = 1;
+    int32 quantity = 2;
+}
+
+message CheckStockReply {
+    bool found = 1;
+    bool available = 2;
+    int32 available_quantity = 3;
+}
+

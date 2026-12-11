@@ -8,6 +8,8 @@ using Inventory.Api.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
+using Inventory.Api.Features.Inventory.GrpcServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,6 +40,19 @@ builder.Services.AddHealthChecks()
         "inventory_database",
         tags: ["ready"],
         timeout: TimeSpan.FromSeconds(5));
+
+// Kestrel configuration
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.ListenLocalhost(5003, o =>
+        o.Protocols = HttpProtocols.Http1);
+
+    options.ListenLocalhost(5004, o =>
+        o.Protocols = HttpProtocols.Http2);
+});
+
+// gRPC services
+builder.Services.AddGrpc();
 
 var app = builder.Build();
 
@@ -86,5 +101,8 @@ app.MapReserveStock();
 app.MapReleaseStock();
 
 app.MapConfirmStock();
+
+// gRPC endpoints
+app.MapGrpcService<InventoryGrpcService>();
 
 app.Run();

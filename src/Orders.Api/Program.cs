@@ -3,9 +3,11 @@ using Microsoft.EntityFrameworkCore;
 using Orders.Api.Features.Orders.CreateOrder;
 using Orders.Api.Features.Orders.GetOrder;
 using Orders.Api.Features.Orders.GetOrders;
+using Orders.Api.Infrastructure.Clientes;
 using Orders.Api.Infrastructure.HealthChecks;
 using Orders.Api.Infrastructure.Persistence;
 using System.Text.Json.Serialization;
+using SmartMarket.Contracts.Inventory;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +24,25 @@ builder.Services.AddDbContext<OrdersDbContext>(options =>
 
 // Application services
 builder.Services.AddScoped<CreateOrderService>();
+builder.Services.AddScoped<OrderPreflight>();
+
+// HTTP clients
+builder.Services.AddHttpClient<CatalogClient>(http =>
+{
+    http.BaseAddress = new Uri(
+        builder.Configuration["Services:Catalog"]
+        ?? "http://locahost:5001");
+
+    http.Timeout = TimeSpan.FromSeconds(5);
+});
+
+// gRPC clients
+builder.Services.AddGrpcClient<InventoryRpc.InventoryRpcClient>(o =>
+{
+    o.Address = new Uri(
+        builder.Configuration["Services:InventoryGrpc"]
+        ?? "http://localhost:5004");
+});
 
 // JSON configuration
 builder.Services.ConfigureHttpJsonOptions(options =>
