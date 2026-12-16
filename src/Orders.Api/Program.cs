@@ -8,6 +8,7 @@ using Orders.Api.Infrastructure.HealthChecks;
 using Orders.Api.Infrastructure.Persistence;
 using System.Text.Json.Serialization;
 using SmartMarket.Contracts.Inventory;
+using SmartMarket.Contracts;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -50,6 +51,12 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(
         new JsonStringEnumConverter());
 });
+
+// Messaging AMQP
+builder.Services.AddSingleton(new RabbitTransport(
+    Environment.GetEnvironmentVariable("SMARTMARKET_AMQP")
+    ?? throw new InvalidOperationException(
+        "Missing SMARTMARKET_AMQP")));
 
 // Health checks
 builder.Services.AddHealthChecks()

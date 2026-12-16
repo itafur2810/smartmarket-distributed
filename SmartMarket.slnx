@@ -3,5 +3,7 @@
     <Project Path="src/Catalog.Api/Catalog.Api.csproj" />
     <Project Path="src/Inventory.Api/Inventory.Api.csproj" />
     <Project Path="src/Orders.Api/Orders.Api.csproj" />
+    <Project Path="src/Payment.Worker/Payment.Worker.csproj" />
+    <Project Path="src/SmartMarket.Contracts/SmartMarket.Contracts.csproj" />
   </Folder>
 </Solution>

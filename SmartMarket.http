@@ -259,3 +259,35 @@ Content-Type: application/json
         }
     ]
 }
+
+### Clase 2 - Pedido con precio manipulado
+POST {{orders}}/api/orders
+Content-Type: application/json
+
+{
+    "customerId": "customer-003",
+    "items": [
+        {
+            "productId": "00000000-0000-0000-0000-000000000001",
+            "productName": "FALSO",
+            "quantity": 2,
+            "unitPrice": 1
+        }
+    ]
+}
+
+### Clase 2 - Flujo felíz de mensajería asíncrona
+POST {{orders}}/api/orders
+Content-Type: application/json
+
+{
+    "customerId": "customer-00312",
+    "items": [
+        {
+            "productId": "00000000-0000-0000-0000-000000000001",
+            "productName": "Teclado",
+            "quantity": 2,
+            "unitPrice": 1
+        }
+    ]
+}

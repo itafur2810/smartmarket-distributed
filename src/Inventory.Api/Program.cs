@@ -1,15 +1,16 @@
 using Inventory.Api.Features.Inventory.Common;
 using Inventory.Api.Features.Inventory.ConfirmStock;
 using Inventory.Api.Features.Inventory.GetStock;
+using Inventory.Api.Features.Inventory.GrpcServices;
 using Inventory.Api.Features.Inventory.ReleaseStock;
 using Inventory.Api.Features.Inventory.ReserveStock;
 using Inventory.Api.Infrastructure.HealthChecks;
 using Inventory.Api.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
-using Microsoft.EntityFrameworkCore;
-using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
-using Inventory.Api.Features.Inventory.GrpcServices;
+using Microsoft.EntityFrameworkCore;
+using SmartMarket.Contracts;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,6 +34,14 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(
         new JsonStringEnumConverter());
 });
+
+// Messaging AMQP
+builder.Services.AddSingleton(new RabbitTransport(
+    Environment.GetEnvironmentVariable("SMARTMARKET_AMQP")
+    ?? throw new InvalidOperationException(
+        "Missing SMARTMARKET_AMQP")));
+
+builder.Services.AddHostedService<InventoryOrderWorker>();
 
 // Health checks
 builder.Services.AddHealthChecks()

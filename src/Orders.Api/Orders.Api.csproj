@@ -21,9 +21,12 @@
     <PackageReference Include="Google.Protobuf" />
     <PackageReference Include="Grpc.Tools" />
     
-    <Protobuf Include="../../contracts/inventory.proto"
-      GrpcServices="Client" />
+    <Protobuf Include="../../contracts/inventory.proto" GrpcServices="Client" />
       
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SmartMarket.Contracts\SmartMarket.Contracts.csproj" />
   </ItemGroup>
 
 </Project>
