@@ -2,6 +2,7 @@ using Orders.Api.Domain.Entities;
 using Orders.Api.Domain.Enums;
 using Orders.Api.Features.Orders.Common;
 using Orders.Api.Infrastructure.Persistence;
+using SmartMarket.Contracts;
 
 namespace Orders.Api.Features.Orders.CreateOrder;
 
@@ -50,6 +51,23 @@ public sealed class CreateOrderService
             x => x.Quantity * x.UnitPrice);
 
         _context.Orders.Add(order);
+
+        var singleItem = order.Items.Single();
+
+        var e = new OrderCreated(
+            Guid.NewGuid(),
+            order.Id,
+            DateTimeOffset.UtcNow,
+            1,
+            singleItem.ProductId,
+            singleItem.Quantity,
+            order.Total);
+
+        Reliability.Enqueue(
+            _context,
+            e.EventId,
+            "order.created",
+            e);
 
         await _context.SaveChangesAsync(
             cancellationToken);

@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Payment.Worker;
 using SmartMarket.Contracts;
 using Wolverine;
@@ -17,5 +18,13 @@ builder.UseWolverine(opts =>
 
 // Background consumer
 builder.Services.AddHostedService<PaymentConsumer>();
+
+builder.Services.AddDbContext<PaymentsDbContext>(o =>
+    o.UseNpgsql(
+        builder.Configuration.GetConnectionString("Payments")
+        ?? throw new InvalidOperationException(
+            "Missing Payments")));
+
+builder.Services.AddHostedService<OutboxDispatcher<PaymentsDbContext>>();
 
 await builder.Build().RunAsync();

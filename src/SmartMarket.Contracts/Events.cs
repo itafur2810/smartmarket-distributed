@@ -32,3 +32,18 @@ public sealed record PaymentDecided(
     int Version,
     bool Approved,
     decimal Total);
+
+public sealed record FinalizeInventory(
+    Guid EventId,
+    Guid CorrelationId,
+    DateTimeOffset OcurrentAt,
+    int Version,
+    Guid ProductId,
+    bool Approved);
+
+public sealed record InventoryFinalized(
+    Guid EventId,
+    Guid CorrelationId,
+    DateTimeOffset OcurrentAt,
+    int Version,
+    bool Approved);

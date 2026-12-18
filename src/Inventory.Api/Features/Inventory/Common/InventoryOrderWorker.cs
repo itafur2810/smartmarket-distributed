@@ -1,4 +1,5 @@
-﻿using SmartMarket.Contracts;
+﻿using Inventory.Api.Infrastructure.Persistence;
+using SmartMarket.Contracts;
 
 namespace Inventory.Api.Features.Inventory.Common;
 
@@ -40,47 +41,51 @@ public class InventoryOrderWorker(
         var service = scope.ServiceProvider
             .GetRequiredService<InventoryService>();
 
-        var result = await service.ReserveAsync(
-            e.CorrelationId,
-            e.ProductId,
-            e.Quantity,
-            ct);
+        var db = scope.ServiceProvider
+            .GetRequiredService<InventoryDbContext>();
 
-        if (result.Code == InventoryResultCode.Success)
+        await Reliability.Once(db, e.EventId, async () =>
         {
-            await rabbit.Publish(
-                "inventory.reserved",
-                new InventoryReserved(
+            var result = await service.ReserveAsync(
+                e.CorrelationId,
+                e.ProductId,
+                e.Quantity,
+                ct);
+
+            if (result.Code == InventoryResultCode.Success)
+            {
+                var next = new InventoryReserved(
                     Guid.NewGuid(),
                     e.CorrelationId,
                     DateTimeOffset.UtcNow,
                     1,
                     e.ProductId,
                     e.Quantity,
-                    e.Total), 
-                ct);
-        } else if (result.Code is InventoryResultCode.InsufficientStock
-            or InventoryResultCode.NotFound)
-        {
-            await rabbit.Publish(
-                "inventory.rejected",
-                new InventoryRejected(
+                    e.Total);
+
+                Reliability.Enqueue(
+                    db, next.EventId, "inventory.reserved", next);
+            }
+            else if (result.Code is InventoryResultCode.InsufficientStock
+                or InventoryResultCode.NotFound)
+            {
+                var next = new InventoryRejected(
                     Guid.NewGuid(),
                     e.CorrelationId,
                     DateTimeOffset.UtcNow,
                     1,
-                    result.Message),
-                ct);
-        }
-        else
-        {
-            throw new InvalidOperationException(
-                result.Message);
-        }
+                    result.Message);
 
-        logger.LogInformation(
-            "Order {OrderId}: {Code}",
-            e.CorrelationId,
-            result.Code);
+                Reliability.Enqueue(
+                    db, next.EventId, "inventory.rejected", next);
+            }
+            else
+            {
+                throw new InvalidOperationException(
+                    result.Message);
+            }
+
+        }, ct);
+
     }
 }

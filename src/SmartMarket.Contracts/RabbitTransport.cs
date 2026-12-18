@@ -39,7 +39,14 @@ public sealed class RabbitTransport(string uri)
         {
             ("inventory.orders", "order.created"),
             ("payment.reserved", "inventory.reserved"),
-            ("audit.events", "#")
+            ("audit.events", "#"),
+
+            // Saga
+            ("orders.rejected", "inventory.rejected"),
+            ("orders.approved", "payment.approved"),
+            ("orders.payment-rejected", "payment.rejected"),
+            ("inventory.finalize", "inventory.finalize"),
+            ("orders.finalized", "inventory.finalized")
         })
         {
             await ch.QueueDeclareAsync(
@@ -58,6 +65,13 @@ public sealed class RabbitTransport(string uri)
 
     public async Task Publish<T>(
         string key, T message, CancellationToken ct)
+        => await PublishRaw(
+            key,
+            JsonSerializer.Serialize(message),
+            ct);
+
+    public async Task PublishRaw(
+        string key, string body, CancellationToken ct)
     {
         await using var conn =
             await Factory.CreateConnectionAsync(ct);
@@ -79,7 +93,7 @@ public sealed class RabbitTransport(string uri)
             key,
             true,
             props,
-            JsonSerializer.SerializeToUtf8Bytes(message),
+            System.Text.Encoding.UTF8.GetBytes(body),
             ct);
     }
 

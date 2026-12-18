@@ -1,5 +1,6 @@
 using Inventory.Api.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using SmartMarket.Contracts;
 
 namespace Inventory.Api.Infrastructure.Persistence;
 
@@ -23,5 +24,7 @@ public sealed class InventoryDbContext : DbContext
 
         modelBuilder.ApplyConfigurationsFromAssembly(
             typeof(InventoryDbContext).Assembly);
+
+        Reliability.Configure(modelBuilder);
     }
 }

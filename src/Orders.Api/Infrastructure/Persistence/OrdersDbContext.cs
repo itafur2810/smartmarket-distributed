@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Orders.Api.Domain.Entities;
+using SmartMarket.Contracts;
 
 namespace Orders.Api.Infrastructure.Persistence;
 
@@ -23,5 +24,7 @@ public sealed class OrdersDbContext : DbContext
 
         modelBuilder.ApplyConfigurationsFromAssembly(
             typeof(OrdersDbContext).Assembly);
+
+        Reliability.Configure(modelBuilder);
     }
 }

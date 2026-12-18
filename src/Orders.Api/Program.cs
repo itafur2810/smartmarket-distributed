@@ -9,6 +9,7 @@ using Orders.Api.Infrastructure.Persistence;
 using System.Text.Json.Serialization;
 using SmartMarket.Contracts.Inventory;
 using SmartMarket.Contracts;
+using Orders.Api.Features.Orders.Common;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -64,6 +65,37 @@ builder.Services.AddHealthChecks()
         "orders_database",
         tags: ["ready"],
         timeout: TimeSpan.FromSeconds(5));
+
+// Outbox Dispatcher
+builder.Services.AddHostedService<OutboxDispatcher<OrdersDbContext>>();
+
+// Order Saga
+builder.Services.AddSingleton<OrderSaga>();
+
+void Listen<T>(
+    string queue,
+    Func<OrderSaga, T, CancellationToken, Task> handle)
+{
+    builder.Services.AddSingleton<IHostedService>(sp =>
+        new EventWorker<T>(
+            sp.GetRequiredService<RabbitTransport>(),
+            queue,
+            (e, ct) => handle(
+                sp.GetRequiredService<OrderSaga>(), e, ct),
+            sp.GetRequiredService<ILogger<EventWorker<T>>>()));
+}
+
+Listen<InventoryRejected>(
+    "orders.rejected", (s, e, ct) => s.Rejected(e, ct));
+
+Listen<PaymentDecided>(
+    "orders.approved", (s, e, ct) => s.Paid(e, ct));
+
+Listen<PaymentDecided>(
+    "orders.payment-rejected", (s, e, ct) => s.Paid(e, ct));
+
+Listen<InventoryFinalized>(
+    "orders.finalized", (s, e, ct) => s.Finalized(e, ct));
 
 var app = builder.Build();
 

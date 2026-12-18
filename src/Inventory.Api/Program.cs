@@ -43,6 +43,19 @@ builder.Services.AddSingleton(new RabbitTransport(
 
 builder.Services.AddHostedService<InventoryOrderWorker>();
 
+// Outbox Dispatcher
+builder.Services.AddHostedService<OutboxDispatcher<InventoryDbContext>>();
+
+// Inventory Finalizer
+builder.Services.AddSingleton<InventoryFinalizer>();
+
+builder.Services.AddSingleton<IHostedService>(sp => 
+    new EventWorker<FinalizeInventory>(
+        sp.GetRequiredService<RabbitTransport>(),
+        "inventory.finalize",
+        sp.GetRequiredService<InventoryFinalizer>().Handle,
+        sp.GetRequiredService<ILogger<EventWorker<FinalizeInventory>>>()));
+
 // Health checks
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>(

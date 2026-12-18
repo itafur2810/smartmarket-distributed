@@ -246,6 +246,7 @@
       "smartmarket.contracts": {
         "type": "Project",
         "dependencies": {
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.15, )",
           "RabbitMQ.Client": "[7.1.2, )"
         }
       },

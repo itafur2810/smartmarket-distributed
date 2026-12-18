@@ -1,5 +1,3 @@
-using SmartMarket.Contracts;
-
 namespace Orders.Api.Features.Orders.CreateOrder;
 
 public static class CreateOrderEndpoint
@@ -11,7 +9,6 @@ public static class CreateOrderEndpoint
             CreateOrderRequest request,
             CreateOrderService service,
             OrderPreflight preflight,
-            RabbitTransport rabbit,
             CancellationToken cancellationToken) =>
         {
             var errors =
@@ -64,35 +61,6 @@ public static class CreateOrderEndpoint
 
             // Persist order
             var order = await service.ExecuteAsync(prepared, cancellationToken);
-
-            var item = order.Items.Single();
-
-            // Publish integration event
-            try
-            {
-                await rabbit.Publish("order.created", new OrderCreated(
-                    Guid.NewGuid(),
-                    order.Id,
-                    DateTimeOffset.UtcNow,
-                    1,
-                    item.ProductId,
-                    item.Quantity,
-                    order.Total), cancellationToken);
-            }
-            catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
-            {
-                app.ServiceProvider.GetRequiredService<ILoggerFactory>()
-                    .CreateLogger("OrderPublish")
-                    .LogError(ex,
-                        "Order {OrderId} saved; publish uncertain",
-                        order.Id);
-
-                return Results.Json(new
-                {
-                    orderId = order.Id,
-                    message = "Order saved; event delivery uncertain"
-                }, statusCode: 503);
-            }
 
             return Results.Created(
                 $"/api/orders/{order.Id}",

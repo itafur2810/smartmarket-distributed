@@ -1,4 +1,5 @@
-﻿using SmartMarket.Contracts;
+﻿using Microsoft.EntityFrameworkCore;
+using SmartMarket.Contracts;
 using System.Reflection.Metadata;
 using Wolverine;
 
@@ -42,19 +43,33 @@ public sealed class PaymentConsumer(
         var bus = scope.ServiceProvider
             .GetRequiredService<IMessageBus>();
 
-        var result = await bus.
-            InvokeAsync<PaymentDecided>(e, ct);
+        var db = scope.ServiceProvider
+            .GetRequiredService<PaymentsDbContext>();
 
-        await rabbit.Publish(
-            result.Approved
-                ? "payment.approved"
-                : "payment.rejected",
-            result,
-            ct);
+        await Reliability.Once(db, e.EventId, async () =>
+        {
+            if (await db.Set<PaymentRecord>()
+                .AnyAsync(x => x.Id == e.CorrelationId, ct))
+                return;
 
-        logger.LogInformation(
-            "Payment {OrderId}: {Approved}",
-            e.CorrelationId,
-            result.Approved);
+            var result = await bus.
+                InvokeAsync<PaymentDecided>(e, ct);
+
+            db.Add(new PaymentRecord
+            {
+                Id = e.CorrelationId,
+                Approved = result.Approved,
+                Total = result.Total
+            });
+
+            Reliability.Enqueue(
+                db,
+                result.EventId,
+                result.Approved
+                    ? "payment.approved"
+                    : "payment.rejected",
+                result);
+        }, ct);
+
     }
 }
